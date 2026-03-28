@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo da Tabuada</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 40px 36px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #5a2d82;
+      margin-bottom: 8px;
+    }
+
+    .score {
+      font-size: 1rem;
+      color: #888;
+      margin-bottom: 30px;
+    }
+
+    .score span {
+      font-weight: bold;
+      color: #5a2d82;
+    }
+
+    .question {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #333;
+      margin-bottom: 28px;
+      letter-spacing: 2px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.8rem;
+      border: 3px solid #ddd;
+      border-radius: 14px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+      color: #333;
+    }
+
+    input[type="number"]:focus {
+      border-color: #764ba2;
+    }
+
+    /* hide arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    .btn-verificar {
+      margin-top: 18px;
+      width: 100%;
+      padding: 18px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 1px;
+    }
+
+    .btn-verificar:hover { opacity: 0.9; transform: scale(1.02); }
+    .btn-verificar:active { transform: scale(0.98); }
+
+    .feedback {
+      margin-top: 18px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      min-height: 36px;
+      border-radius: 10px;
+      padding: 8px 12px;
+      transition: all 0.3s;
+    }
+
+    .feedback.acerto {
+      background: #d4edda;
+      color: #1a6632;
+    }
+
+    .feedback.erro {
+      background: #f8d7da;
+      color: #842029;
+    }
+
+    .btn-proxima {
+      margin-top: 16px;
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: 3px solid #764ba2;
+      border-radius: 14px;
+      background: transparent;
+      color: #764ba2;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-proxima:hover {
+      background: #764ba2;
+      color: #fff;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔢 Tabuada</h1>
+    <p class="score">Acertos: <span id="acertos">0</span></p>
+
+    <div class="question" id="pergunta">? × ? = ?</div>
+
+    <input type="number" id="resposta" placeholder="Sua resposta" inputmode="numeric" />
+    <button class="btn-verificar" onclick="verificar()">Verificar ✔️</button>
+
+    <div class="feedback hidden" id="feedback"></div>
+
+    <button class="btn-proxima hidden" id="btnProxima" onclick="proxima()">Próxima conta ➡️</button>
+  </div>
+
+  <script>
+    let a, b, acertos = 0;
+
+    function gerarConta() {
+      a = Math.floor(Math.random() * 10) + 1;
+      b = Math.floor(Math.random() * 10) + 1;
+      document.getElementById('pergunta').textContent = `${a} × ${b} = ?`;
+      document.getElementById('resposta').value = '';
+      document.getElementById('resposta').disabled = false;
+      document.getElementById('resposta').focus();
+
+      const fb = document.getElementById('feedback');
+      fb.textContent = '';
+      fb.className = 'feedback hidden';
+
+      document.getElementById('btnProxima').classList.add('hidden');
+    }
+
+    function verificar() {
+      const val = parseInt(document.getElementById('resposta').value, 10);
+      const fb = document.getElementById('feedback');
+
+      if (isNaN(val)) {
+        fb.textContent = '⚠️ Digite um número!';
+        fb.className = 'feedback erro';
+        return;
+      }
+
+      if (val === a * b) {
+        acertos++;
+        document.getElementById('acertos').textContent = acertos;
+        fb.textContent = '🎉 Acertou! Muito bem!';
+        fb.className = 'feedback acerto';
+      } else {
+        fb.textContent = `❌ Tente novamente! A resposta é ${a * b}.`;
+        fb.className = 'feedback erro';
+      }
+
+      document.getElementById('resposta').disabled = true;
+      document.getElementById('btnProxima').classList.remove('hidden');
+    }
+
+    function proxima() {
+      gerarConta();
+    }
+
+    document.getElementById('resposta').addEventListener('keydown', e => {
+      if (e.key === 'Enter') verificar();
+    });
+
+    gerarConta();
+  </script>
+</body>
+</html>
